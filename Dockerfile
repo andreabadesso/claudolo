@@ -4,11 +4,14 @@ FROM nixos/nix:latest
 RUN mkdir -p /etc/nix && \
     echo "experimental-features = nix-command flakes" >> /etc/nix/nix.conf
 
-# Install packages (ncurses for proper terminal support)
-RUN nix profile install nixpkgs#nodejs nixpkgs#tmux nixpkgs#shadow nixpkgs#ncurses
+# Install packages (ncurses for terminal, glibcLocales for unicode)
+RUN nix profile install nixpkgs#nodejs nixpkgs#tmux nixpkgs#shadow nixpkgs#ncurses nixpkgs#glibcLocales
 
-# Terminal settings
+# Terminal and locale settings
 ENV TERM=xterm-256color
+ENV LANG=en_US.UTF-8
+ENV LC_ALL=en_US.UTF-8
+ENV LOCALE_ARCHIVE=/root/.nix-profile/lib/locale/locale-archive
 
 # Setup npm global directory and install claude-code
 ENV NPM_CONFIG_PREFIX=/opt/npm-global
