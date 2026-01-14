@@ -14,10 +14,10 @@ dependencies = [
 ]
 
 [project.scripts]
-claudolo = "claudolo.cli:app"
+claudolo = "src.cli:app"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/claudolo"]
+packages = ["src"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src/claudolo"]
+include = ["src"]

@@ -48,7 +48,7 @@ def get_instance_dir(name: str) -> Path:
 def get_dockerfile_path() -> Path:
     """Get path to the Dockerfile."""
     # Check in package directory first
-    pkg_dockerfile = Path(__file__).parent.parent.parent / "Dockerfile"
+    pkg_dockerfile = Path(__file__).parent.parent / "Dockerfile"
     if pkg_dockerfile.exists():
         return pkg_dockerfile
     # Fallback to current directory

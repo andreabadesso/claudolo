@@ -23,13 +23,13 @@
           ];
 
           shellHook = ''
-            export PYTHONPATH="$PWD/src:$PYTHONPATH"
+            export PYTHONPATH="$PWD:$PYTHONPATH"
 
             # Create claudolo wrapper
             mkdir -p .direnv/bin
             cat > .direnv/bin/claudolo << 'EOF'
 #!/usr/bin/env bash
-exec python -m claudolo.cli "$@"
+exec python -m src.cli "$@"
 EOF
             chmod +x .direnv/bin/claudolo
             export PATH="$PWD/.direnv/bin:$PATH"

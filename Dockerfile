@@ -4,8 +4,8 @@ FROM nixos/nix:latest
 RUN mkdir -p /etc/nix && \
     echo "experimental-features = nix-command flakes" >> /etc/nix/nix.conf
 
-# Install packages (ncurses for terminal, glibcLocales for unicode)
-RUN nix profile install nixpkgs#nodejs nixpkgs#tmux nixpkgs#shadow nixpkgs#ncurses nixpkgs#glibcLocales
+# Install packages (ncurses for terminal, glibcLocales for unicode, chromium for browser)
+RUN nix profile install nixpkgs#nodejs nixpkgs#tmux nixpkgs#shadow nixpkgs#ncurses nixpkgs#glibcLocales nixpkgs#chromium
 
 # Terminal and locale settings
 ENV TERM=xterm-256color
@@ -17,7 +17,11 @@ ENV LOCALE_ARCHIVE=/root/.nix-profile/lib/locale/locale-archive
 ENV NPM_CONFIG_PREFIX=/opt/npm-global
 ENV PATH=/opt/npm-global/bin:$PATH
 RUN mkdir -p /opt/npm-global && \
-    npm install -g @anthropic-ai/claude-code
+    npm install -g @anthropic-ai/claude-code @playwright/mcp
+
+# Tell Playwright to use system Chromium
+ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
+ENV PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/root/.nix-profile/bin/chromium
 
 # Create claude user (shadow provides useradd)
 RUN echo "root:x:0:" > /etc/group && \
@@ -33,6 +37,10 @@ RUN mkdir -p /shared && chown 1000:1000 /shared
 # Tmux config
 RUN echo -e 'set -g mouse on\nset -g history-limit 50000' > /home/claude/.tmux.conf && \
     chown 1000:1000 /home/claude/.tmux.conf
+
+# Configure Playwright MCP for Claude (headless mode for container)
+RUN echo '{"mcpServers":{"playwright":{"command":"npx","args":["@playwright/mcp@latest","--headless"]}}}' > /home/claude/.claude.json && \
+    chown 1000:1000 /home/claude/.claude.json
 
 WORKDIR /shared
 USER claude
